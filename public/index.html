@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPS Nick Astaiza — Sistema de Facturación y Citas</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="favicon.png" />
+  <meta name="description" content="Sistema premium de facturación y gestión de citas médicas — IPS Nick Astaiza" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- ════════════════════════════════════
+     SIDEBAR
+     ════════════════════════════════════ -->
+<aside class="sidebar">
+
+  <!-- Logo / Identidad -->
+  <div class="logo">
+    <div class="logo-icon">
+      <div class="logo-badge"><i class="fas fa-hospital-user"></i></div>
+      <div>
+        <h1>IPS <em>Nick Astaiza</em></h1>
+      </div>
+    </div>
+    <div class="logo-sub">Centro Médico Especializado</div>
+  </div>
+
+  <!-- Menú principal -->
+  <nav class="nav">
+    <div class="nav-section-label">Menú principal</div>
+
+    <div class="nav-item active" id="nav-dashboard" onclick="showSection('dashboard')">
+      <i class="fas fa-chart-pie"></i>
+      <span>Dashboard</span>
+    </div>
+
+    <div class="nav-item" id="nav-pacientes" onclick="showSection('pacientes')">
+      <i class="fas fa-user-injured"></i>
+      <span>Pacientes</span>
+    </div>
+
+    <div class="nav-item" id="nav-citas" onclick="showSection('citas')">
+      <i class="fas fa-calendar-check"></i>
+      <span>Citas Médicas</span>
+    </div>
+
+    <div class="nav-item" id="nav-facturas" onclick="showSection('facturas')">
+      <i class="fas fa-file-invoice-dollar"></i>
+      <span>Facturación</span>
+    </div>
+  </nav>
+
+  <!-- Estado de Base de Datos -->
+  <div class="rs-status" id="rsStatus">
+    <h4><i class="fas fa-cloud"></i> MongoDB Atlas</h4>
+    <div id="rsNodes">
+      <div class="rs-node"><div class="dot starting"></div><span>Conectando…</span></div>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ════════════════════════════════════
+     CONTENIDO PRINCIPAL
+     ════════════════════════════════════ -->
+<main class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 id="pageTitle">Panel de <span>Control</span></h2>
+      <p id="pageSubtitle">Bienvenido al sistema de gestión — IPS Nick Astaiza</p>
+    </div>
+    <div class="topbar-right">
+      <div class="badge-date" id="fechaActual"></div>
+      <div class="badge-rs">
+        <div class="pulse"></div>
+        <span>Atlas Conectado</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       DASHBOARD
+       ══════════════════════════════════ -->
+  <section class="section active" id="section-dashboard">
+
+    <div class="welcome-banner">
+      <div class="welcome-text">
+        <h3>✨ ¡Bienvenido a IPS Nick Astaiza!</h3>
+        <p>Sistema integrado de citas y facturación médica · Conectado en la nube con MongoDB Atlas</p>
+      </div>
+      <i class="fas fa-hospital welcome-icon"></i>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-icon si-blue"><i class="fas fa-user-injured"></i></div>
+        <div class="stat-info">
+          <p>Total Pacientes</p>
+          <h3 id="statPacientes">—</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-cyan"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-info">
+          <p>Citas Registradas</p>
+          <h3 id="statCitas">—</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="stat-info">
+          <p>Facturas Emitidas</p>
+          <h3 id="statFacturas">—</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Citas recientes -->
+    <div class="card">
+      <div class="card-header">
+        <h3>
+          <div class="icon-wrap"><i class="fas fa-clock"></i></div>
+          Citas Recientes
+        </h3>
+        <button class="btn btn-primary" onclick="showSection('citas')">
+          <i class="fas fa-plus"></i> Nueva Cita
+        </button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Paciente</th><th>Especialidad</th><th>Doctor</th>
+            <th>Fecha</th><th>Estado</th>
+          </tr></thead>
+          <tbody id="recentCitas">
+            <tr><td colspan="5" class="empty-msg">Cargando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════
+       PACIENTES
+       ══════════════════════════════════ -->
+  <section class="section" id="section-pacientes">
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-user-plus"></i></div> Registrar Paciente</h3>
+      </div>
+      <form id="formPaciente" onsubmit="guardarPaciente(event)">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="p-nombre">Nombre completo *</label>
+            <input id="p-nombre" type="text" placeholder="Ej. Juan Camilo Pérez" required />
+          </div>
+
+          <div class="form-group">
+            <label for="p-doc">Documento de identidad *</label>
+            <input id="p-doc" type="text" placeholder="Cédula o pasaporte" required />
+          </div>
+
+          <div class="form-group">
+            <label for="p-nacimiento">Fecha de nacimiento *</label>
+            <input id="p-nacimiento" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="p-tel">Teléfono</label>
+            <input id="p-tel" type="tel" placeholder="+57 300 000 0000" />
+          </div>
+
+          <div class="form-group">
+            <label for="p-email">Correo electrónico</label>
+            <input id="p-email" type="email" placeholder="correo@ejemplo.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="p-sangre">Tipo de sangre</label>
+            <select id="p-sangre">
+              <option value="">— Seleccionar —</option>
+              <option>A+</option><option>A-</option>
+              <option>B+</option><option>B-</option>
+              <option>AB+</option><option>AB-</option>
+              <option>O+</option><option>O-</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="p-dir">Dirección de residencia</label>
+            <input id="p-dir" type="text" placeholder="Calle, barrio, ciudad" />
+          </div>
+
+          <div class="form-group full">
+            <label for="p-alergias">Alergias / Antecedentes médicos</label>
+            <textarea id="p-alergias" placeholder="Describa alergias o antecedentes relevantes…"></textarea>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btnSubmitPaciente" class="btn btn-primary">
+            <i class="fas fa-save"></i> Guardar Paciente
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="limpiar('formPaciente')">
+            <i class="fas fa-eraser"></i> Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-users"></i></div> Pacientes Registrados</h3>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Nombre</th><th>Documento</th><th>Teléfono</th>
+            <th>Email</th><th>Sangre</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tblPacientes">
+            <tr><td colspan="6" class="empty-msg">No hay pacientes registrados</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════
+       CITAS
+       ══════════════════════════════════ -->
+  <section class="section" id="section-citas">
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-calendar-plus"></i></div> Agendar Cita Médica</h3>
+      </div>
+      <form id="formCita" onsubmit="guardarCita(event)">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="c-paciente">Nombre del paciente *</label>
+            <input id="c-paciente" type="text" placeholder="Nombre completo" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-doc">Documento *</label>
+            <input id="c-doc" type="text" placeholder="Número de cédula" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-doctor">Doctor / Especialista *</label>
+            <input id="c-doctor" type="text" placeholder="Dr. Martínez" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-especialidad">Especialidad médica *</label>
+            <select id="c-especialidad" required>
+              <option value="">— Seleccionar —</option>
+              <option>Medicina General</option>
+              <option>Cardiología</option>
+              <option>Pediatría</option>
+              <option>Dermatología</option>
+              <option>Ginecología</option>
+              <option>Neurología</option>
+              <option>Oftalmología</option>
+              <option>Ortopedia</option>
+              <option>Odontología</option>
+              <option>Psicología</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="c-fecha">Fecha de cita *</label>
+            <input id="c-fecha" type="date" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-hora">Hora *</label>
+            <input id="c-hora" type="time" required />
+          </div>
+
+          <div class="form-group">
+            <label for="c-sala">Consultorio / Sala</label>
+            <input id="c-sala" type="text" placeholder="Consultorio 3" />
+          </div>
+
+          <div class="form-group">
+            <label for="c-tipo">Tipo de consulta</label>
+            <select id="c-tipo">
+              <option>Primera vez</option>
+              <option>Control</option>
+              <option>Urgencia</option>
+              <option>Seguimiento</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label for="c-motivo">Motivo de consulta</label>
+            <textarea id="c-motivo" placeholder="Describa el motivo de la consulta…"></textarea>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btnSubmitCita" class="btn btn-primary">
+            <i class="fas fa-calendar-check"></i> Agendar Cita
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="limpiar('formCita')">
+            <i class="fas fa-eraser"></i> Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-list-alt"></i></div> Citas Registradas</h3>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Paciente</th><th>Doctor</th><th>Especialidad</th>
+            <th>Fecha</th><th>Hora</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tblCitas">
+            <tr><td colspan="7" class="empty-msg">No hay citas registradas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ══════════════════════════════════
+       FACTURAS
+       ══════════════════════════════════ -->
+  <section class="section" id="section-facturas">
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-plus-circle"></i></div> Emitir Factura</h3>
+      </div>
+      <form id="formFactura" onsubmit="guardarFactura(event)">
+        <div class="form-grid cols3">
+
+          <div class="form-group">
+            <label for="f-paciente">Nombre del paciente *</label>
+            <input id="f-paciente" type="text" placeholder="Nombre completo" required />
+          </div>
+
+          <div class="form-group">
+            <label for="f-doc">Documento *</label>
+            <input id="f-doc" type="text" placeholder="Número de cédula" required />
+          </div>
+
+          <div class="form-group">
+            <label for="f-email">Correo electrónico</label>
+            <input id="f-email" type="email" placeholder="correo@ejemplo.com" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-servicio">Servicio / Procedimiento *</label>
+            <input id="f-servicio" type="text" placeholder="Consulta médica general" required />
+          </div>
+
+          <div class="form-group">
+            <label for="f-doctor">Doctor tratante</label>
+            <input id="f-doctor" type="text" placeholder="Dr. Martínez" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-especialidad">Especialidad</label>
+            <input id="f-especialidad" type="text" placeholder="Medicina General" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-valor">Valor del servicio (COP) *</label>
+            <input id="f-valor" type="number" min="0" step="100" placeholder="80000" required oninput="calcTotal()" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-descuento">Descuento (%)</label>
+            <input id="f-descuento" type="number" min="0" max="100" value="0" oninput="calcTotal()" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-total">Total a pagar (COP)</label>
+            <input id="f-total" type="text" class="readonly-total" readonly placeholder="$0" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-metodo">Método de pago</label>
+            <select id="f-metodo">
+              <option>Efectivo</option>
+              <option>Tarjeta débito</option>
+              <option>Tarjeta crédito</option>
+              <option>Transferencia bancaria</option>
+              <option>Nequi / Daviplata</option>
+              <option>EPS / Seguro médico</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="f-eps">EPS / Aseguradora</label>
+            <input id="f-eps" type="text" placeholder="Sura, Nueva EPS, Compensar…" />
+          </div>
+
+          <div class="form-group">
+            <label for="f-fechaCita">Fecha de cita asociada</label>
+            <input id="f-fechaCita" type="date" />
+          </div>
+
+          <div class="form-group full">
+            <label for="f-obs">Observaciones adicionales</label>
+            <textarea id="f-obs" placeholder="Notas, indicaciones o aclaraciones…"></textarea>
+          </div>
+
+        </div>
+        <div class="form-actions">
+          <button type="submit" id="btnSubmitFactura" class="btn btn-success">
+            <i class="fas fa-file-invoice-dollar"></i> Emitir Factura
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="limpiar('formFactura')">
+            <i class="fas fa-eraser"></i> Limpiar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3><div class="icon-wrap"><i class="fas fa-receipt"></i></div> Historial de Facturas</h3>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>N° Factura</th><th>Paciente</th><th>Servicio</th>
+            <th>Total</th><th>Método</th><th>Fecha</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="tblFacturas">
+            <tr><td colspan="7" class="empty-msg">No hay facturas emitidas</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<!-- ════════════════════════════════════
+     MODAL: VISTA PREVIA FACTURA
+     ════════════════════════════════════ -->
+<div class="modal-bg" id="modalFactura">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-file-invoice" style="color:var(--accent1);margin-right:8px"></i> Vista Previa de Factura</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="facturaContent"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="window.print()">
+        <i class="fas fa-print"></i> Imprimir
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     TOAST
+     ════════════════════════════════════ -->
+<div id="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<!-- Container for custom confirm dialogs -->
+<div id="confirmContainer"></div>
+
+<script src="main.js"></script>
+<script>
+  // Fecha en topbar
+  document.getElementById('fechaActual').textContent =
+    new Date().toLocaleDateString('es-CO', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+</script>
+
+</body>
+</html>
